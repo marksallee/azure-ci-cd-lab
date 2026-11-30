@@ -102,5 +102,10 @@ the prod approval gate, executes but nothing is deployed. See
 
 ## Status
 
-CI and the dry-run pipeline are the first thing to verify. The live Azure
-deployment has not been exercised yet; this section will be updated when it has.
+- **Working:** feature-branch CI, branch protection on `main`, and the full
+  pipeline in **dry-run mode**: test, build one image, dev, staging, the manual
+  approval gate, and prod all run end to end without deploying anything.
+- **Verified live on Azure:** one run built a single image and deployed that exact
+  digest to dev, staging (with integration tests) and, after a manual approval,
+  prod, all on Azure Container Apps using passwordless OIDC login. `/version` on all
+  three environments reported the same commit SHA.
