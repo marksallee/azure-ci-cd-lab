@@ -38,20 +38,36 @@ if [ -z "$APP_ID" ]; then
 fi
 az ad sp show --id "$APP_ID" >/dev/null 2>&1 || az ad sp create --id "$APP_ID" -o none
 
-echo ">> Federated credentials (one per GitHub environment)"
+# Newer GitHub repos put numeric IDs in the OIDC subject:
+#   repo:<owner>@<owner_id>/<repo>@<repo_id>:environment:<env>
+# Azure only accepts an EXACT match (error AADSTS700213 otherwise). Look the IDs up
+# with gh when possible; set OIDC_SUBJECT_PREFIX yourself to override, for example
+# OIDC_SUBJECT_PREFIX="repo:owner/repo" for a repo that still uses the classic form.
+if [ -z "${OIDC_SUBJECT_PREFIX:-}" ]; then
+  if command -v gh >/dev/null 2>&1 && \
+     ids="$(gh api "repos/${REPO}" --jq '[.owner.login, (.owner.id|tostring), .name, (.id|tostring)] | join(" ")' 2>/dev/null)"; then
+    read -r gh_owner gh_owner_id gh_repo gh_repo_id <<<"$ids"
+    OIDC_SUBJECT_PREFIX="repo:${gh_owner}@${gh_owner_id}/${gh_repo}@${gh_repo_id}"
+  else
+    OIDC_SUBJECT_PREFIX="repo:${REPO}"
+  fi
+fi
+echo ">> Federated credentials (one per GitHub environment), subject prefix: ${OIDC_SUBJECT_PREFIX}"
 for env in dev staging prod; do
   name="github-${env}"
-  if az ad app federated-credential list --id "$APP_ID" --query "[?name=='$name'].name" -o tsv | grep -q .; then
-    echo "   $name exists"
-    continue
-  fi
-  az ad app federated-credential create --id "$APP_ID" --parameters "{
+  params="{
     \"name\": \"$name\",
     \"issuer\": \"https://token.actions.githubusercontent.com\",
-    \"subject\": \"repo:${REPO}:environment:${env}\",
+    \"subject\": \"${OIDC_SUBJECT_PREFIX}:environment:${env}\",
     \"audiences\": [\"api://AzureADTokenExchange\"]
-  }" -o none
-  echo "   created $name -> repo:${REPO}:environment:${env}"
+  }"
+  if az ad app federated-credential list --id "$APP_ID" --query "[?name=='$name'].name" -o tsv | grep -q .; then
+    az ad app federated-credential update --id "$APP_ID" --federated-credential-id "$name" --parameters "$params" -o none
+    echo "   updated $name -> ${OIDC_SUBJECT_PREFIX}:environment:${env}"
+  else
+    az ad app federated-credential create --id "$APP_ID" --parameters "$params" -o none
+    echo "   created $name -> ${OIDC_SUBJECT_PREFIX}:environment:${env}"
+  fi
 done
 
 echo ">> Role assignment: Contributor on $RG only"

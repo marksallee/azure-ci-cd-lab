@@ -62,6 +62,15 @@ This uses your free account credit. Do it in this order, and only with a budget 
 5. **Switch the pipeline to live mode:** export the three `AZURE_*` values printed by the bootstrap script, then run `scripts/configure-github.sh <owner>/<repo>` again. It sets `ENABLE_AZURE=true`.
 6. Merge another change. dev and staging deploy and are tested automatically, prod waits for approval, and each stage's page shows the deployed URL.
 
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `AADSTS700213: No matching federated identity record found for presented assertion subject 'repo:<owner>@<id>/<repo>@<id>:environment:<env>'` | Newer GitHub repos put numeric owner and repo IDs in the OIDC subject. Azure only accepts an exact match | Register the credential with the exact subject from the error. `bootstrap-azure.sh` looks the IDs up with `gh`; set `OIDC_SUBJECT_PREFIX` to override |
+| Federated credential subject shows only `nvironment:dev` | In **zsh**, `$VAR:environment` is parsed as a modifier (`:e`, the file extension) | Always write `${VAR}:environment:${env}` with braces |
+| Deploy step fails with an authorization error right after login | A new role assignment can take a few minutes to take effect | Wait two or three minutes and re-run the failed jobs |
+| First request to an app is slow | The app scales to zero and cold-starts | Expected; the smoke test waits up to ~5 minutes |
+
 ## 5. Teardown
 
 ```bash
