@@ -1,103 +1,77 @@
-# Setup, security and teardown
+# Setup, demo and teardown
 
-Follow these in order. Nothing in the repo pushes code or creates cloud
-resources on its own; each script is run by you.
+Nothing in this repo creates cloud resources or changes settings by itself:
+each script is run by you. Steps 1 to 3 cost nothing. Step 4 uses Azure.
 
-## 0. Free checks first (no Azure account)
-
-```bash
-scripts/local-check.sh                         # unit tests, local docker build and run
-cd infra && terraform init -backend=false      # downloads the provider, makes no Azure calls
-terraform fmt -check -recursive && terraform validate
-cd ..
-dotnet test dotnet/BuildInfo.Tests             # needs the .NET 10 SDK; CI runs it anyway
-```
-
-Push the repo and let `ci.yml` run. On `main`, `cd.yml` builds and tests, but the
-Azure stages are skipped until the repo variable `ENABLE_AZURE` is `true` (step 4
-sets it), and the VM stage is skipped until `ENABLE_HOMELAB` is `true`. So a push
-never creates cloud resources by surprise.
-
-## 1. GitHub repository
-
-Make the repo **public**, or use GitHub Pro/Team: required-reviewer approval
-gates on private repos need a paid plan. Read the security notes below before
-using a public repo with a self-hosted runner.
-
-## 2. Azure budget alert
-
-Cost Management → Budgets, for example $10/month with email alerts at 50% and
-100%. A budget only alerts; it does not stop spending.
-
-## 3. Bootstrap Azure (about 10 minutes)
-
-Check region capacity first and register the Container Apps provider if needed.
-Then run as an **owner-level** account, because the script creates an Entra app
-and registers providers:
+## 1. Free checks first (no accounts needed)
 
 ```bash
-az login
-scripts/bootstrap-azure.sh <owner>/<repo>
+scripts/local-check.sh
+```
+It runs the unit tests, builds the image, starts it, and runs the same smoke and
+integration tests the pipeline uses. Terraform syntax is checked by CI, or locally:
+```bash
+cd infra && terraform init -backend=false && terraform fmt -check && terraform validate
 ```
 
-It creates Terraform state storage, one resource group per environment, an Entra
-app with GitHub OIDC federated credentials (no secrets), and Contributor on
-**each environment's resource group only**, then prints `export` lines. The
-default region is `westus2`; pass another region as the second argument.
+## 2. GitHub setup (dry-run mode)
 
-## 4. Configure GitHub
+1. Push the repo to GitHub. Make it **public**, or use GitHub Pro/Team: approval gates on private repos need a paid plan.
+2. Configure environments, the prod approval gate, and branch protection:
+   ```bash
+   gh auth login
+   scripts/configure-github.sh <owner>/<repo>
+   ```
+   With no Azure variables exported, this sets `ENABLE_AZURE=false`: the pipeline
+   runs every stage and gate but **deploys nothing**.
+3. The first run of `pipeline.yml` on `main` also builds the image and pushes it to
+   GHCR. If the package is private, make it public (Package settings → Change
+   visibility) so Azure can pull it later.
 
-Paste the exports from step 3, then:
+## 3. Demo the whole flow in dry-run mode
 
 ```bash
-gh auth login
-scripts/configure-github.sh <owner>/<repo>
+git switch -c feature/change-greeting
+# edit app/server.py, then:
+git commit -am "Change something small" && git push -u origin feature/change-greeting
+gh pr create --fill
 ```
+Watch the three CI checks on the pull request. Merge it once they pass. Then open
+the **Pipeline** run on `main`: test and build run, dev and staging pass in dry-run
+mode, and prod pauses on **Review deployments**. Approve it to finish.
 
-This creates the `dev`, `staging`, `prod` and `homelab` environments, makes the
-current user the prod reviewer, restricts deploys to `main`, and sets the repo
-variables.
+## 4. Optional: real deployments to Azure
 
-## 5. Deploy
+This uses your free account credit. Do it in this order, and only with a budget alert set.
 
-Push to `main`. dev and staging deploy automatically; prod waits for approval in
-the Actions UI. If the GHCR package is private, make it public (Package
-settings → Change visibility) so Azure can pull it.
+1. **Budget alert:** Cost Management → Budgets, for example $5/month with emails at 50% and 90%. A budget only alerts; it does not stop spending.
+2. **Account:** sign in as an **owner-level** account: `az login`. Check that your subscription can use Container Apps in your region.
+3. **Bootstrap:** creates the resource group, the Entra app with federated credentials, and Contributor on that one group.
+   ```bash
+   scripts/bootstrap-azure.sh <owner>/<repo>
+   ```
+4. **Platform:** creates the Container Apps environment, the log workspace and the three apps. Review the plan first.
+   ```bash
+   cd infra
+   cp terraform.tfvars.example terraform.tfvars    # set initial_image to your GHCR image
+   export ARM_SUBSCRIPTION_ID="$(az account show --query id -o tsv)"
+   terraform init
+   terraform plan
+   terraform apply
+   ```
+5. **Switch the pipeline to live mode:** export the three `AZURE_*` values printed by the bootstrap script, then run `scripts/configure-github.sh <owner>/<repo>` again. It sets `ENABLE_AZURE=true`.
+6. Merge another change. dev and staging deploy and are tested automatically, prod waits for approval, and each stage's page shows the deployed URL.
 
-## 6. Add the non-Azure VM (optional)
+## 5. Teardown
 
-Using Proxmox? Follow [deploy/homelab/proxmox-lxc.md](../deploy/homelab/proxmox-lxc.md),
-which covers the container, the runner and the lock-down steps. The generic
-version is below.
-
-1. On your workstation, get a registration token (valid about an hour):
-   `gh api -X POST repos/<owner>/<repo>/actions/runners/registration-token --jq .token`
-2. On the VM (Debian/Ubuntu with Docker and the compose plugin):
-   `deploy/homelab/install-runner.sh <owner>/<repo> <token>`
-3. Once the runner shows as online in the repo's settings:
-   `gh variable set ENABLE_HOMELAB --repo <owner>/<repo> --body true`
-4. Re-run the workflow. The `homelab` job pulls the same image digest and serves
-   it on port 8081.
+```bash
+scripts/teardown-azure.sh        # deletes the resource group and the Entra app
+```
+Then confirm with `az group list -o table` that `rg-cicdlab` is gone, and delete
+the local `infra/terraform.tfstate*` files.
 
 ## Security notes
 
-- A self-hosted runner executes whatever workflow code reaches it. The `homelab`
-  job only runs on pushes to `main` (never pull requests) and its environment is
-  limited to `main`. On a **public** repo also set Settings → Actions →
-  "Require approval for all outside collaborators", and prefer an isolated VM.
-- The VM only needs outbound HTTPS to GitHub and GHCR.
-- Never commit kubeconfig files, state files or credentials; the `.gitignore`
-  excludes the common ones.
-
-## Cost and teardown
-
-Expect cents to a few dollars for a week or two: Container Apps consumption
-pricing (all environments scale to zero), Log Analytics capped at 0.1 GB/day,
-and a small storage account.
-
-When finished:
-
-1. Run the **Destroy lab environment** workflow for `dev`, `staging` and `prod` (prod needs approval).
-2. Run `scripts/teardown-azure.sh`. It deletes every `rg-cicdlab-*` resource group and the Entra app.
-3. Remove the runner on the VM: `./config.sh remove --token <token>`.
-4. Confirm in the Azure portal that no `rg-cicdlab-*` groups remain.
+- The pipeline's Azure identity can change **only** `rg-cicdlab`, and only jobs bound to the `dev`, `staging` or `prod` GitHub environment can get a token for it.
+- Never commit state files, `terraform.tfvars`, kubeconfigs or credentials; `.gitignore` excludes the common ones.
+- Using a self-hosted runner (see `extras/`) on a public repo needs extra care: it executes workflow code.

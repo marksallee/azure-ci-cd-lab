@@ -6,4 +6,4 @@ deploy
 **/__pycache__
 **/.terraform
 *.tfstate*
-dotnet
+extras

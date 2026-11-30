@@ -16,10 +16,8 @@ fi
 echo ">> 2/3 Build the image locally (not pushed anywhere)"
 docker build -t azure-ci-cd-lab:local .
 
-echo ">> 3/3 Run it and hit the endpoints"
+echo ">> 3/3 Run it and run the same smoke + integration tests the pipeline uses"
 cid="$(docker run -d --rm -p 8082:8080 -e APP_ENV=local -e APP_PLATFORM=laptop -e APP_VERSION=localtest azure-ci-cd-lab:local)"
 trap 'docker stop "$cid" >/dev/null' EXIT
-for i in $(seq 1 15); do curl -fs http://localhost:8082/healthz >/dev/null 2>&1 && break; sleep 1; done
-curl -fsS http://localhost:8082/version
-echo
-echo "OK: the same image would be promoted through the pipeline."
+scripts/smoke-test.sh http://localhost:8082 localtest local --full
+echo "OK: the image works; the pipeline would promote exactly this build."

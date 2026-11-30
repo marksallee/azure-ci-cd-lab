@@ -1,21 +1,23 @@
 #!/usr/bin/env bash
-# Final cleanup AFTER the "Destroy lab environment" workflow has removed
-# dev/staging/prod: deletes the state storage RG and the Entra app.
+# Removes everything the lab created in Azure: the resource group (and all three
+# apps, the environment and the log workspace in it) plus the Entra app.
 #   usage: scripts/teardown-azure.sh
+# Run it as the same owner-level account used for bootstrap-azure.sh. Afterwards,
+# the local Terraform state in infra/ is obsolete and can be deleted.
 set -euo pipefail
 
-STATE_RG="rg-cicdlab-tfstate"
+RG="rg-cicdlab"
 APP_DISPLAY_NAME="azure-ci-cd-lab-github"
 
-echo "Lab resource groups that will be deleted:"
-az group list --query "[?starts_with(name,'rg-cicdlab')].name" -o tsv
+echo "Resource group to delete:"
+az group show -n "$RG" --query "{name:name, location:location}" -o tsv || { echo "$RG not found"; }
+echo "Entra app to delete: $APP_DISPLAY_NAME"
 
-read -r -p "Delete ALL rg-cicdlab-* groups and Entra app '$APP_DISPLAY_NAME'? (type yes) " ans
+read -r -p "Delete both? (type yes) " ans
 [ "$ans" = "yes" ] || { echo "aborted"; exit 1; }
 
-for rg in $(az group list --query "[?starts_with(name,'rg-cicdlab')].name" -o tsv); do
-  az group delete -n "$rg" --yes --no-wait
-done
+az group delete -n "$RG" --yes --no-wait
 APP_ID="$(az ad app list --display-name "$APP_DISPLAY_NAME" --query '[0].appId' -o tsv)"
-[ -n "$APP_ID" ] && az ad app delete --id "$APP_ID"
-echo "Teardown started. Role assignments on the deleted SP are cleaned up automatically."
+if [ -n "$APP_ID" ]; then az ad app delete --id "$APP_ID"; fi
+echo "Teardown started. Confirm with: az group list -o table"
+echo "Role assignments of the deleted identity are cleaned up automatically."

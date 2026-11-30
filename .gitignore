@@ -13,3 +13,6 @@ HANDOFF.md
 .DS_Store
 bin/
 obj/
+
+# Terraform inputs and local state for the shared infrastructure
+infra/terraform.tfvars
