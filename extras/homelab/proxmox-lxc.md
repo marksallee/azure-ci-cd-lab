@@ -1,5 +1,9 @@
 # Self-hosted runner on a Proxmox LXC container
 
+> Optional extra. The main pipeline no longer includes an on-prem stage; see
+> `extras/README.md` for the job to add it back. Paths in this guide are relative
+> to `extras/homelab/`.
+
 The non-Azure target is an unprivileged LXC container on Proxmox that runs a
 GitHub Actions runner and Docker. The runner opens an outbound HTTPS connection
 to GitHub, so nothing needs to reach into the home network.
@@ -31,7 +35,7 @@ pveam list local                   # confirm the Ubuntu 24.04 template is presen
 The configuration is in [terraform/](terraform/). It uses the `bpg/proxmox`
 provider and an API token from the environment, so no secret is stored in files.
 ```bash
-cd deploy/homelab/terraform
+cd extras/homelab/terraform
 cp terraform.tfvars.example terraform.tfvars      # edit: endpoint, vm_id, address, gateway, DNS, SSH key
 export PROXMOX_VE_API_TOKEN='<user>@<realm>!<token-name>=<secret>'
 terraform init
@@ -72,7 +76,7 @@ pct start <CTID>
 ```
 ## 2. Prepare the container
 
-SSH in as root and run the helper script (copy `deploy/homelab/bootstrap-container.sh`
+SSH in as root and run the helper script (copy `extras/homelab/bootstrap-container.sh`
 to the container first). It installs Docker, creates the `ghrunner` user and a
 temporary sudo rule, and is safe to re-run:
 ```bash
@@ -90,7 +94,7 @@ echo "ghrunner ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/ghrunner   # needed once
 mkdir -p /home/ghrunner/.ssh && cp ~/.ssh/authorized_keys /home/ghrunner/.ssh/
 chown -R ghrunner:ghrunner /home/ghrunner/.ssh
 ```
-Copy `deploy/homelab/install-runner.sh` to the container (or clone the repo there).
+Copy `extras/homelab/install-runner.sh` to the container (or clone the repo there).
 
 ## 3. Register the runner
 
@@ -130,7 +134,7 @@ Expect `status: online` and the label `homelab`.
 
 ## 5. Run and verify
 
-Push to `main`, or run `gh workflow run cd.yml --ref main`. With `ENABLE_AZURE`
+Push to `main`, or run `gh workflow run pipeline.yml --ref main`. With `ENABLE_AZURE`
 unset, the Azure stages are skipped and the `homelab` job runs on its own.
 ```bash
 curl http://<IP>:8081/version

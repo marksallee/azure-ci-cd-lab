@@ -1,22 +1,27 @@
 locals {
-  suffix = "${var.app_name}-${var.environment}"
+  # One Container App per environment, all sharing one environment and one
+  # resource group. Dev and staging are identical; prod may scale out further.
+  environments = {
+    dev     = { max_replicas = 1 }
+    staging = { max_replicas = 1 }
+    prod    = { max_replicas = 2 }
+  }
+
   tags = {
-    app         = var.app_name
-    environment = var.environment
-    managed_by  = "terraform"
-    purpose     = "learning-lab"
+    app        = var.app_name
+    managed_by = "terraform"
+    purpose    = "learning-lab"
   }
 }
 
-# The resource group is created by scripts/bootstrap-azure.sh (one per
-# environment) so the CI identity only needs Contributor on that group, not on
-# the whole subscription. Terraform manages everything inside it.
+# Created by scripts/bootstrap-azure.sh, together with the CI identity that has
+# Contributor on this one group only.
 data "azurerm_resource_group" "rg" {
-  name = "rg-${local.suffix}"
+  name = "rg-${var.app_name}"
 }
 
 resource "azurerm_log_analytics_workspace" "logs" {
-  name                = "log-${local.suffix}"
+  name                = "log-${var.app_name}"
   location            = data.azurerm_resource_group.rg.location
   resource_group_name = data.azurerm_resource_group.rg.name
   sku                 = "PerGB2018"
@@ -26,7 +31,7 @@ resource "azurerm_log_analytics_workspace" "logs" {
 }
 
 resource "azurerm_container_app_environment" "env" {
-  name                       = "cae-${local.suffix}"
+  name                       = "cae-${var.app_name}"
   location                   = data.azurerm_resource_group.rg.location
   resource_group_name        = data.azurerm_resource_group.rg.name
   log_analytics_workspace_id = azurerm_log_analytics_workspace.logs.id
@@ -34,25 +39,27 @@ resource "azurerm_container_app_environment" "env" {
 }
 
 resource "azurerm_container_app" "app" {
-  name                         = "ca-${local.suffix}"
+  for_each = local.environments
+
+  name                         = "ca-${var.app_name}-${each.key}"
   container_app_environment_id = azurerm_container_app_environment.env.id
   resource_group_name          = data.azurerm_resource_group.rg.name
   revision_mode                = "Single"
-  tags                         = local.tags
+  tags                         = merge(local.tags, { environment = each.key })
 
   template {
-    min_replicas = var.min_replicas
-    max_replicas = var.max_replicas
+    min_replicas = 0 # scale to zero: no cost while idle, cold start on first request
+    max_replicas = each.value.max_replicas
 
     container {
       name   = "app"
-      image  = var.image
+      image  = var.initial_image
       cpu    = 0.25
       memory = "0.5Gi"
 
       env {
         name  = "APP_ENV"
-        value = var.environment
+        value = each.key
       }
       env {
         name  = "APP_PLATFORM"
@@ -60,13 +67,7 @@ resource "azurerm_container_app" "app" {
       }
       env {
         name  = "APP_VERSION"
-        value = var.app_version
-      }
-
-      liveness_probe {
-        transport = "HTTP"
-        path      = "/healthz"
-        port      = 8080
+        value = "initial"
       }
     }
   }
@@ -80,5 +81,14 @@ resource "azurerm_container_app" "app" {
       latest_revision = true
       percentage      = 100
     }
+  }
+
+  lifecycle {
+    # The pipeline owns the image and the version variable after the first
+    # apply (`az containerapp update`), so Terraform must not revert them.
+    ignore_changes = [
+      template[0].container[0].image,
+      template[0].container[0].env,
+    ]
   }
 }

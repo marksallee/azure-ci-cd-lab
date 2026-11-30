@@ -1,0 +1,107 @@
+name: _deploy (reusable)
+
+# One deploy definition used for dev, staging and prod. The approval gate is a
+# property of the GitHub *environment* (Settings > Environments), not of this
+# file, so the same job pauses in prod and runs straight through in dev.
+#
+# If the repo variable ENABLE_AZURE is not "true", the job runs in DRY-RUN mode:
+# it still passes through the environment (and its approval gate) but logs in to
+# nothing and deploys nothing. That lets you demo the whole flow at no cost.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: dev | staging | prod
+        required: true
+        type: string
+      image:
+        description: Image reference pinned by digest (ghcr.io/owner/repo@sha256:...)
+        required: true
+        type: string
+      version:
+        description: Git SHA being deployed
+        required: true
+        type: string
+      integration_tests:
+        description: Also run the extra integration checks after deploying
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  id-token: write # lets the job request an OIDC token for azure/login
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ steps.deploy.outputs.url }}
+    concurrency:
+      group: deploy-${{ inputs.environment }}
+      cancel-in-progress: false
+    env:
+      # Values go through env vars, never straight into the shell script
+      TARGET_ENV: ${{ inputs.environment }}
+      IMAGE: ${{ inputs.image }}
+      VERSION: ${{ inputs.version }}
+      APP_NAME: cicdlab # must match var.app_name in infra/variables.tf
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dry run (ENABLE_AZURE is not set)
+        if: ${{ vars.ENABLE_AZURE != 'true' }}
+        run: |
+          echo "DRY RUN: nothing is deployed to Azure."
+          echo "Would run: az containerapp update --name ca-${APP_NAME}-${TARGET_ENV} --resource-group rg-${APP_NAME} --image ${IMAGE}"
+          {
+            echo "### ${TARGET_ENV}: dry run"
+            echo "- Image: \`${IMAGE}\`"
+            echo "- Version: \`${VERSION}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # --- live deployment below: only when ENABLE_AZURE is "true" ---
+
+      - name: Azure login (OIDC, no stored secret)
+        if: ${{ vars.ENABLE_AZURE == 'true' }}
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy the new image to this environment
+        id: deploy
+        if: ${{ vars.ENABLE_AZURE == 'true' }}
+        run: |
+          az extension add --name containerapp --upgrade --only-show-errors
+          az containerapp update \
+            --name "ca-${APP_NAME}-${TARGET_ENV}" \
+            --resource-group "rg-${APP_NAME}" \
+            --image "${IMAGE}" \
+            --set-env-vars APP_VERSION="${VERSION}" \
+            --output none
+          fqdn="$(az containerapp show \
+            --name "ca-${APP_NAME}-${TARGET_ENV}" \
+            --resource-group "rg-${APP_NAME}" \
+            --query properties.configuration.ingress.fqdn -o tsv)"
+          echo "url=https://${fqdn}" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test (healthy, and running exactly this build)
+        if: ${{ vars.ENABLE_AZURE == 'true' }}
+        run: scripts/smoke-test.sh "${{ steps.deploy.outputs.url }}" "${VERSION}" "${TARGET_ENV}"
+
+      - name: Integration tests
+        if: ${{ vars.ENABLE_AZURE == 'true' && inputs.integration_tests }}
+        run: scripts/smoke-test.sh "${{ steps.deploy.outputs.url }}" "${VERSION}" "${TARGET_ENV}" --full
+
+      - name: Summary
+        if: ${{ vars.ENABLE_AZURE == 'true' }}
+        run: |
+          {
+            echo "### ${TARGET_ENV} deployed"
+            echo "- URL: ${{ steps.deploy.outputs.url }}"
+            echo "- Image: \`${IMAGE}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

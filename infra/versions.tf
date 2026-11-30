@@ -7,18 +7,15 @@ terraform {
       version = "~> 4.0"
     }
   }
-
-  # Partial config: the workflow supplies storage account / key per environment
-  # via -backend-config, so the same code serves dev, staging and prod.
-  backend "azurerm" {}
 }
 
+# Local state on purpose: this infrastructure is created once, by one person.
+# A team would use a remote backend (Azure Storage) with locking.
 provider "azurerm" {
   features {}
-  # bootstrap-azure.sh registers the resource providers once with owner rights.
-  # The CI identity only has Contributor on its resource group, so it must not
-  # try to register providers itself.
+
+  # scripts/bootstrap-azure.sh registers the resource providers once.
   resource_provider_registrations = "none"
-  # Auth comes from ARM_USE_OIDC / ARM_CLIENT_ID / ARM_TENANT_ID / ARM_SUBSCRIPTION_ID
-  # (set by the workflow) - no client secret anywhere.
+  # Authentication: your own `az login`. Set the subscription for the provider:
+  #   export ARM_SUBSCRIPTION_ID="$(az account show --query id -o tsv)"
 }

@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars (git-ignored). Contains no secrets.
+# Use an image that already exists in GHCR, for example the one the first
+# pipeline run on main pushed. The package must be public.
+initial_image = "ghcr.io/<owner>/azure-ci-cd-lab:latest"
