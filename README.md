@@ -71,6 +71,7 @@ staging is exactly what runs in prod.
 | `.github/workflows/_deploy.yml` | The one reusable deploy job used for all three environments |
 | `scripts/` | Local checks, smoke tests, one-time Azure and GitHub setup, teardown |
 | `docs/SETUP.md` | Step-by-step setup and teardown |
+| `docs/SCREENSHOTS.md` | Screenshots from a live run on Azure: the approval gate, prod deploy, resources, and version check |
 | `extras/` | Optional bonus material (on-prem runner on Proxmox, a .NET example) |
 
 ## Quick start (no cloud account needed)
@@ -108,4 +109,5 @@ the prod approval gate, executes but nothing is deployed. See
 - **Verified live on Azure:** one run built a single image and deployed that exact
   digest to dev, staging (with integration tests) and, after a manual approval,
   prod, all on Azure Container Apps using passwordless OIDC login. `/version` on all
-  three environments reported the same commit SHA.
+  three environments reported the same commit SHA. See the
+  [screenshots](docs/SCREENSHOTS.md).
