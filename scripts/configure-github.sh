@@ -50,7 +50,7 @@ create_env prod    "{\"prevent_self_review\":false,\"reviewers\":[{\"type\":\"Us
 echo ">> Branch protection on main (pull request + passing checks required)"
 gh api --method PUT "repos/$REPO/branches/main/protection" --input - >/dev/null <<'JSON'
 {
-  "required_status_checks": { "strict": false, "contexts": ["test", "terraform-validate", "docker-build"] },
+  "required_status_checks": { "strict": false, "contexts": ["test", "terraform-validate", "docker-build", "secret-scan", "dependency-scan", "iac-scan"] },
   "enforce_admins": false,
   "required_pull_request_reviews": { "required_approving_review_count": 0 },
   "restrictions": null

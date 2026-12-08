@@ -1,7 +1,7 @@
 name: Pipeline
 
 # After a pull request is merged into main:
-#   test -> build ONE image -> dev -> staging (+ integration tests) -> approval -> prod
+#   test -> build ONE image -> image scan -> dev -> staging (+ integration tests) -> approval -> prod
 # The same image digest is deployed at every stage; it is never rebuilt.
 
 on:
@@ -58,8 +58,17 @@ jobs:
       - id: ref
         run: echo "image=${IMAGE_NAME}@${{ steps.push.outputs.digest }}" >> "$GITHUB_OUTPUT"
 
-  deploy-dev:
+  # Scan the exact image digest we are about to deploy. If it has a fixable HIGH or
+  # CRITICAL vulnerability, nothing below this job runs, so it never reaches any environment.
+  image-scan:
     needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/security-scan.sh image "${{ needs.build.outputs.image }}"
+
+  deploy-dev:
+    needs: [build, image-scan]
     permissions:
       id-token: write
       contents: read

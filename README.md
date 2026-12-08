@@ -40,10 +40,10 @@ flowchart LR
     eng --> ci --> pr --> build
 ```
 
-1. An engineer pushes to a **feature branch**. CI runs three checks in parallel.
+1. An engineer pushes to a **feature branch**. CI runs in parallel: unit tests, Terraform validation, a Docker build, and three **security scans** (secrets, vulnerable dependencies, Terraform misconfigurations).
 2. The engineer opens a **pull request**. `main` is protected: it cannot be merged until the checks are green.
 3. After the merge, the pipeline **builds one container image** and stores it in a registry.
-4. That exact image is deployed to **dev**, then **staging**. Each deploy is followed by a check that the right build is running, and staging adds integration tests.
+4. The image is **scanned for vulnerabilities**; a fixable HIGH or CRITICAL finding stops the pipeline. Then that exact image is deployed to **dev**, then **staging**. Each deploy is followed by a check that the right build is running, and staging adds integration tests.
 5. The pipeline **pauses for an engineer's approval**. Only then is the same image deployed to **prod**.
 
 The same image is promoted at every stage and never rebuilt, so what passed in
@@ -52,6 +52,7 @@ staging is exactly what runs in prod.
 ## What it demonstrates
 
 - **Branching and review:** feature branches, required status checks, a protected `main`
+- **Security scanning:** secrets (full git history), NuGet dependencies, Terraform, and the container image, all blocking, plus a weekly scheduled scan for newly published CVEs
 - **Build once, promote the artifact:** one immutable image digest travels through every environment
 - **GitHub environments:** a required-reviewer approval gate on prod, and deployments limited to `main`
 - **Passwordless Azure login:** GitHub Actions authenticates through OIDC and an Entra federated credential, with no stored secret
@@ -66,10 +67,11 @@ staging is exactly what runs in prod.
 | `app/` | Small .NET (ASP.NET Core) service with `/healthz` and `/version`: `src/` is the app, `tests/` holds the xUnit tests |
 | `Dockerfile` | Multi-stage build (SDK image to build, slim runtime image to run), non-root |
 | `infra/` | Terraform: one resource group's worth of platform, with a Container App each for dev, staging and prod |
-| `.github/workflows/ci.yml` | Checks on feature branches (the required checks for `main`) |
+| `.github/workflows/ci.yml` | Test, build and validation checks on feature branches (required checks for `main`) |
+| `.github/workflows/security.yml` | Secret, dependency and Terraform scans on feature branches, and weekly on a schedule |
 | `.github/workflows/pipeline.yml` | After merge: test, build, dev, staging, prod |
 | `.github/workflows/_deploy.yml` | The one reusable deploy job used for all three environments |
-| `scripts/` | Local checks, smoke tests, one-time Azure and GitHub setup, teardown |
+| `scripts/` | Local checks, security scans (`security-scan.sh`), smoke tests, one-time Azure and GitHub setup, teardown |
 | `docs/SETUP.md` | Step-by-step setup and teardown |
 | `docs/SCREENSHOTS.md` | Screenshots from a live run on Azure: the approval gate, prod deploy, resources, and version check |
 | `extras/` | Optional bonus material (an on-prem runner on Proxmox) |
