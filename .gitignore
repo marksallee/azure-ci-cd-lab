@@ -16,3 +16,7 @@ obj/
 
 # Terraform inputs and local state for the shared infrastructure
 infra/terraform.tfvars
+
+# .NET build output
+bin/
+obj/

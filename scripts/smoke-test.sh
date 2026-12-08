@@ -26,8 +26,8 @@ done
 
 body="$(curl -fsS "$URL/version")"
 echo "version endpoint: $body"
-echo "$body" | grep -q "\"version\": \"$VERSION\"" || fail "wrong version running (expected $VERSION)"
-echo "$body" | grep -q "\"environment\": \"$ENVIRONMENT\"" || fail "wrong environment (expected $ENVIRONMENT)"
+echo "$body" | grep -Eq "\"version\"[[:space:]]*:[[:space:]]*\"$VERSION\"" || fail "wrong version running (expected $VERSION)"
+echo "$body" | grep -Eq "\"environment\"[[:space:]]*:[[:space:]]*\"$ENVIRONMENT\"" || fail "wrong environment (expected $ENVIRONMENT)"
 echo "OK: healthy, version and environment match"
 
 if [ "$FULL" = "--full" ]; then

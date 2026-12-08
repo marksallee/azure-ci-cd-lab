@@ -1,14 +1,14 @@
-FROM python:3.12-slim
+# Build stage: restore, compile and publish the app
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+COPY app/src/ .
+RUN dotnet publish App.csproj -c Release -o /out
 
-ENV PYTHONUNBUFFERED=1 PORT=8080
+# Runtime stage: only the runtime and the published app, running as non-root
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+ENV PORT=8080
 WORKDIR /srv
-
-RUN useradd --system --uid 10001 --no-create-home appuser
-COPY app/server.py /srv/server.py
-USER 10001
-
+COPY --from=build /out .
+USER $APP_UID
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \
-  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2).status==200 else 1)"
-
-CMD ["python", "/srv/server.py"]
+ENTRYPOINT ["dotnet", "App.dll"]

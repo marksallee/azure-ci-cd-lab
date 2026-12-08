@@ -63,8 +63,8 @@ staging is exactly what runs in prod.
 
 | Path | Purpose |
 |---|---|
-| `app/` | Stdlib-only Python service (`/healthz`, `/version`) and unit tests |
-| `Dockerfile` | Non-root image with a healthcheck |
+| `app/` | Small .NET (ASP.NET Core) service with `/healthz` and `/version`: `src/` is the app, `tests/` holds the xUnit tests |
+| `Dockerfile` | Multi-stage build (SDK image to build, slim runtime image to run), non-root |
 | `infra/` | Terraform: one resource group's worth of platform, with a Container App each for dev, staging and prod |
 | `.github/workflows/ci.yml` | Checks on feature branches (the required checks for `main`) |
 | `.github/workflows/pipeline.yml` | After merge: test, build, dev, staging, prod |
@@ -72,7 +72,7 @@ staging is exactly what runs in prod.
 | `scripts/` | Local checks, smoke tests, one-time Azure and GitHub setup, teardown |
 | `docs/SETUP.md` | Step-by-step setup and teardown |
 | `docs/SCREENSHOTS.md` | Screenshots from a live run on Azure: the approval gate, prod deploy, resources, and version check |
-| `extras/` | Optional bonus material (on-prem runner on Proxmox, a .NET example) |
+| `extras/` | Optional bonus material (an on-prem runner on Proxmox) |
 
 ## Quick start (no cloud account needed)
 
