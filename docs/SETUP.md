@@ -14,6 +14,12 @@ integration tests the pipeline uses. Terraform syntax is checked by CI, or local
 cd infra && terraform init -backend=false && terraform fmt -check && terraform validate
 ```
 
+Run the security scans locally too (needs docker; nothing leaves your machine):
+```bash
+scripts/security-scan.sh all                      # secrets, dependencies, Terraform
+scripts/security-scan.sh image azure-ci-cd-lab:local   # the image built by local-check.sh
+```
+
 ## 2. GitHub setup (dry-run mode)
 
 1. Push the repo to GitHub. Make it **public**, or use GitHub Pro/Team: approval gates on private repos need a paid plan.
@@ -36,7 +42,7 @@ git switch -c feature/change-greeting
 git commit -am "Change something small" && git push -u origin feature/change-greeting
 gh pr create --fill
 ```
-Watch the three CI checks on the pull request. Merge it once they pass. Then open
+Watch the CI and security checks on the pull request. Merge it once they pass. Then open
 the **Pipeline** run on `main`: test and build run, dev and staging pass in dry-run
 mode, and prod pauses on **Review deployments**. Approve it to finish.
 
