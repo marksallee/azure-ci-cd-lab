@@ -1,14 +1,24 @@
 #!/usr/bin/env bash
 # Zero-cost checks you can run before anything touches Azure or GitHub.
-# Needs: python3, and optionally docker. Makes no cloud calls and pushes nothing.
+# Needs: docker (or a local .NET 10 SDK for the unit tests). Makes no cloud calls and pushes nothing.
 #   usage: scripts/local-check.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-echo ">> 1/3 Python unit tests"
-python3 -m unittest discover -s app/tests -v
+have_docker=""
+if command -v docker >/dev/null && docker info >/dev/null 2>&1; then have_docker=yes; fi
 
-if ! command -v docker >/dev/null || ! docker info >/dev/null 2>&1; then
+echo ">> 1/3 .NET unit tests"
+if command -v dotnet >/dev/null; then
+  dotnet test app/tests/App.Tests.csproj
+elif [ -n "$have_docker" ]; then
+  # no local SDK: run the tests inside the official SDK image instead
+  docker run --rm -v "$PWD/app:/work" -w /work/tests mcr.microsoft.com/dotnet/sdk:10.0 dotnet test
+else
+  echo "Need either the .NET 10 SDK or docker to run the tests" >&2; exit 1
+fi
+
+if [ -z "$have_docker" ]; then
   echo ">> docker not available: skipping image build and run"
   exit 0
 fi

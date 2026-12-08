@@ -6,7 +6,6 @@ These were built earlier and are kept as bonus material. The main pipeline in
 | Folder | What it is |
 |---|---|
 | `homelab/` | Self-hosted GitHub runner in a Proxmox LXC container (Terraform for the container, scripts for Docker and the runner), plus a compose file that runs the same image on-prem. See `homelab/proxmox-lxc.md` |
-| `dotnet/` | A minimal .NET library with xunit tests, showing the same CI pattern for a second language |
 
 To add the on-prem target back as a pipeline stage, add a job like this to
 `pipeline.yml` (after `deploy-staging`, before `deploy-prod`) and create a

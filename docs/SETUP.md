@@ -32,7 +32,7 @@ cd infra && terraform init -backend=false && terraform fmt -check && terraform v
 
 ```bash
 git switch -c feature/change-greeting
-# edit app/server.py, then:
+# edit app/src/Program.cs, then:
 git commit -am "Change something small" && git push -u origin feature/change-greeting
 gh pr create --fill
 ```
