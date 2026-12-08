@@ -4,6 +4,11 @@ These come from a real run of the pipeline on Azure Container Apps. The Azure
 resources were deleted afterwards (see [SETUP.md](SETUP.md#5-teardown)), so the
 URLs no longer resolve.
 
+> **Note:** the live run used the original Python sample app. The sample app has
+> since been replaced by a small .NET service with the same endpoints, and the
+> pipeline, Terraform and smoke tests did not need to change. The screenshots show
+> the pipeline behavior, which is the same for either app.
+
 ## 1. Prod waits for a person
 
 After `test`, `build`, `deploy-dev` and `deploy-staging` all pass, the pipeline
