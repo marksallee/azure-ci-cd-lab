@@ -21,6 +21,7 @@ having write access to the repository.
 | Nothing merges unless tests and scans pass | Required status checks on `main` | `scripts/configure-github.sh` |
 | Only `main` can deploy to dev, staging or prod | Environment deployment branch policy | `scripts/configure-github.sh` |
 | A person approves before prod, never the author | Environment required reviewers and "prevent self-review" | `scripts/configure-github.sh` |
+| Accepting a known vulnerability needs a reason, an owner and an expiry date | `.trivyignore` with `exp:` dates, owned by DevOps | `.trivyignore`, `.github/CODEOWNERS` |
 | Two deploys cannot hit one environment at once | Concurrency group per environment | `.github/workflows/_deploy.yml` |
 | The pipeline can only change one Azure resource group | Azure RBAC role on that resource group | `scripts/bootstrap-azure.sh` |
 

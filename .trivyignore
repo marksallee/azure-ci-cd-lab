@@ -1,0 +1,13 @@
+# Temporary vulnerability exceptions for the container image scan.
+# Each line: <vulnerability id> exp:<YYYY-MM-DD>. After the date, Trivy stops
+# honoring the line and the pipeline blocks again, so an exception cannot be forgotten.
+# Every entry needs a reason, an owner and a way out. Changes here are reviewed by DevOps
+# (see .github/CODEOWNERS).
+
+# libc6 2.39-0ubuntu8.12, HIGH. Added 2026-12-09, owner: @marksallee.
+# Reason: Ubuntu already published the fix (2.39-0ubuntu8.13) but Microsoft's
+#   chiseled ASP.NET image has not been rebuilt with it yet.
+# Risk accepted: exploiting it needs an attacker to control the OUTPUT_CHARSET
+#   environment variable of the process. This service sets no variables from user input.
+# Way out: when the base image is rebuilt, the scan passes without this line. Delete it then.
+CVE-2026-136270 exp:2026-12-16

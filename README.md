@@ -97,6 +97,7 @@ the prod approval gate, executes but nothing is deployed. See
 - **Why OIDC:** the federated credential trusts only tokens for `repo:<owner>/<repo>:environment:<env>`. There is nothing to rotate or leak.
 - **Why the gate lives on the environment:** the same job pauses in prod and runs straight through in dev. Reviewers and branch restrictions are configured in one place, not in YAML.
 - **Why deploys are serialized per environment:** the deploy job is in a `deploy-<environment>` concurrency group, so two pipeline runs can never update the same Container App at once, and a deploy that is already running is never cancelled halfway. Dev, staging and prod have separate groups so they do not block each other.
+- **Why vulnerability exceptions expire:** when a finding cannot be fixed yet (for example a base image that has not been rebuilt), `.trivyignore` skips it until a stated date. After that the scan blocks again, so an exception cannot be forgotten. Each entry records the reason, the owner and the way out, and changes to the file need DevOps review.
 - **Why one shared environment:** three apps in one Container Apps environment and one resource group keeps cost and complexity down. A real company would separate prod into its own subscription.
 
 ## Known limitations and next steps
