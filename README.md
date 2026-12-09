@@ -18,31 +18,7 @@ Azure it runs as a container (Azure Container Apps), so there are no servers to 
 
 ## How a change travels
 
-```mermaid
-flowchart LR
-    eng(["👩‍💻 Engineer<br/>commits to feature branch"])
-
-    subgraph ci ["CI on the feature branch"]
-        direction TB
-        t1{{"✅ Unit tests"}}
-        t2{{"🔎 Terraform validate"}}
-        t3{{"🐳 Docker build"}}
-    end
-
-    pr{{"🔀 Pull request<br/>checks must pass"}}
-
-    subgraph cd ["Pipeline after merge to main"]
-        direction LR
-        build["📦 Build one image"] --> dev["🧪 Dev"]
-        dev --> stg["🔍 Staging<br/>+ integration tests"]
-        stg --> gate{{"🙋 Engineer<br/>approves?"}}
-        gate -- "yes" --> prod["🚀 Prod"]
-    end
-
-    eng --> ci --> pr --> build
-```
-
-1. An engineer pushes to a **feature branch**. CI runs in parallel: unit tests, Terraform validation, a Docker build, and four **security scans** (secrets, vulnerable dependencies, Terraform misconfigurations, workflow lint) and CodeQL.
+1. An engineer pushes to a **feature branch**. CI runs in parallel: unit tests, Terraform validation, a Docker build, four **security scans** (secrets, vulnerable dependencies, Terraform misconfigurations, workflow lint), and CodeQL.
 2. The engineer opens a **pull request**. `main` is protected: it cannot be merged until the checks are green.
 3. After the merge, the pipeline **builds one container image** and stores it in a registry.
 4. The image is **scanned for vulnerabilities**; a fixable HIGH or CRITICAL finding stops the pipeline. Then that exact image is deployed to **dev**, then **staging**. Each deploy is followed by a check that the right build is running, and staging adds integration tests.
