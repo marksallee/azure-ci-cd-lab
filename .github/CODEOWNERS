@@ -27,4 +27,5 @@
 /scripts/               @marksallee
 /Dockerfile             @marksallee
 /.dockerignore          @marksallee
+/.trivyignore           @marksallee   # accepting a security risk is a DevOps decision
 /extras/                @marksallee

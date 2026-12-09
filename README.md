@@ -72,6 +72,7 @@ staging is exactly what runs in prod.
 | `.github/workflows/codeql.yml` | CodeQL static analysis of the C# code and the workflow files; results appear under Security > Code scanning |
 | `.github/workflows/pipeline.yml` | After merge: test, build, dev, staging, prod |
 | `.github/workflows/_deploy.yml` | The one reusable deploy job used for all three environments |
+| `.trivyignore` | Time-limited vulnerability exceptions for the image scan (each has a reason, owner and expiry date) |
 | `scripts/` | Local checks, security scans (`security-scan.sh`), smoke tests, one-time Azure and GitHub setup, teardown |
 | `docs/SETUP.md` | Step-by-step setup and teardown |
 | `.github/CODEOWNERS` | Who must review changes to which files (application code versus pipeline and infrastructure) |
@@ -97,6 +98,7 @@ the prod approval gate, executes but nothing is deployed. See
 - **Why OIDC:** the federated credential trusts only tokens for `repo:<owner>/<repo>:environment:<env>`. There is nothing to rotate or leak.
 - **Why the gate lives on the environment:** the same job pauses in prod and runs straight through in dev. Reviewers and branch restrictions are configured in one place, not in YAML.
 - **Why deploys are serialized per environment:** the deploy job is in a `deploy-<environment>` concurrency group, so two pipeline runs can never update the same Container App at once, and a deploy that is already running is never cancelled halfway. Dev, staging and prod have separate groups so they do not block each other.
+- **Temporary exceptions:** a finding that cannot be fixed yet is listed in `.trivyignore` with an expiry date, a reason and an owner. After the date the scan blocks again. DevOps reviews every change to the file.
 - **Why one shared environment:** three apps in one Container Apps environment and one resource group keeps cost and complexity down. A real company would separate prod into its own subscription.
 
 ## Known limitations and next steps

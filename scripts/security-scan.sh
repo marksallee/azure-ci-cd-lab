@@ -61,13 +61,21 @@ scan_workflows() {
 scan_image() {
   ref="${1:?usage: $0 image <image-ref>}"
   echo ">> Container image: scanning $ref for $SEVERITY vulnerabilities"
+
+  # Time-limited exceptions live in .trivyignore (each line has an expiry date)
+  ignore=()
+  if [ -f .trivyignore ]; then
+    echo "   using exceptions from .trivyignore (they expire; see the file)"
+    ignore=(-v "$PWD/.trivyignore:/.trivyignore:ro" --env TRIVY_IGNOREFILE=/.trivyignore)
+  fi
+
   if docker image inspect "$ref" >/dev/null 2>&1; then
     # image only exists on this machine: let trivy read it from the local docker daemon
-    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
+    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock ${ignore[@]+"${ignore[@]}"} "$TRIVY_IMAGE" image \
       --severity "$SEVERITY" --ignore-unfixed --exit-code 1 "$ref"
   else
     # image is in a registry (the pipeline scans the exact digest it is about to deploy)
-    docker run --rm "$TRIVY_IMAGE" image \
+    docker run --rm ${ignore[@]+"${ignore[@]}"} "$TRIVY_IMAGE" image \
       --severity "$SEVERITY" --ignore-unfixed --exit-code 1 "$ref"
   fi
 }
