@@ -1,0 +1,30 @@
+# Who must review changes to which files. Last matching line wins.
+#
+# The idea: DEVELOPERS own application code and can ship it freely through the
+# pipeline. DEVOPS own everything that decides HOW and WHERE code is deployed
+# (the pipeline, the infrastructure, the scripts, the image definition), so a
+# developer cannot quietly change deploy rules or permissions.
+#
+# This lab has one user, so both roles point at the same account. In a real
+# organization, replace them with teams, for example:
+#   DEVELOPERS = @your-org/developers
+#   DEVOPS     = @your-org/devops
+# Owners need write access to the repository, or GitHub ignores the line.
+#
+# This file only blocks merges when branch protection also requires code-owner
+# review. See TEAM_MODE in scripts/configure-github.sh.
+
+# Default owner for anything not listed below
+*                       @marksallee
+
+# --- Developers: application code and its tests ---
+/app/                   @marksallee
+/docs/                  @marksallee
+
+# --- DevOps: pipeline, infrastructure, and the rules around them ---
+/.github/               @marksallee
+/infra/                 @marksallee
+/scripts/               @marksallee
+/Dockerfile             @marksallee
+/.dockerignore          @marksallee
+/extras/                @marksallee

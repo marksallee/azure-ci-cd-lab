@@ -73,6 +73,8 @@ staging is exactly what runs in prod.
 | `.github/workflows/_deploy.yml` | The one reusable deploy job used for all three environments |
 | `scripts/` | Local checks, security scans (`security-scan.sh`), smoke tests, one-time Azure and GitHub setup, teardown |
 | `docs/SETUP.md` | Step-by-step setup and teardown |
+| `.github/CODEOWNERS` | Who must review changes to which files (application code versus pipeline and infrastructure) |
+| `docs/ROLES.md` | The Developers versus DevOps model: who can do what, and which setting enforces each rule |
 | `docs/SCREENSHOTS.md` | Screenshots from a live run on Azure: the approval gate, prod deploy, resources, and version check |
 | `extras/` | Optional bonus material (an on-prem runner on Proxmox) |
 
