@@ -4,8 +4,9 @@ WORKDIR /src
 COPY app/src/ .
 RUN dotnet publish App.csproj -c Release -o /out
 
-# Runtime stage: only the runtime and the published app, running as non-root
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+# Runtime stage: the "chiseled" image has only what .NET needs (no shell, no package
+# manager), so it has far fewer OS packages to patch. Runs as non-root.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled
 ENV PORT=8080
 WORKDIR /srv
 COPY --from=build /out .
