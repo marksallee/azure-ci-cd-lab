@@ -3,6 +3,13 @@
 # branch protection for main. Run it yourself: it changes repo settings but
 # pushes no code.
 #   usage: scripts/configure-github.sh <owner/repo>
+#          TEAM_MODE=true scripts/configure-github.sh <owner/repo>
+#
+# TEAM_MODE=true is for a real team (two or more people with different roles). It
+# requires an approving review from the owners listed in .github/CODEOWNERS before
+# anything merges, and stops people approving their own prod deployment. Leave it
+# off in a one-person lab: you cannot approve your own pull request, so it would
+# block every merge.
 #
 # Without AZURE_* variables exported, the pipeline stays in DRY-RUN mode
 # (ENABLE_AZURE=false): the whole flow, including the approval gate, runs but
@@ -20,7 +27,16 @@ REVIEWER_LOGIN="$(gh api user --jq .login)"
 REVIEWER_ID="$(gh api user --jq .id)"
 echo ">> Repo: $REPO   Prod reviewer: $REVIEWER_LOGIN"
 
+TEAM_MODE="${TEAM_MODE:-false}"
+echo ">> Team mode: $TEAM_MODE"
+
 echo ">> Repo variables"
+if [ -n "${AZURE_CLIENT_ID:-}" ] && [ -n "${AZURE_TENANT_ID:-}" ] && [ -n "${AZURE_SUBSCRIPTION_ID:-}" ] && [ "${CONFIRM_LIVE:-}" != "yes" ]; then
+  echo "STOP: AZURE_* variables are exported, which would switch the pipeline to REAL" >&2
+  echo "Azure deployments. If that is what you want, run again with CONFIRM_LIVE=yes." >&2
+  echo "Otherwise: unset AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID" >&2
+  exit 1
+fi
 if [ -n "${AZURE_CLIENT_ID:-}" ] && [ -n "${AZURE_TENANT_ID:-}" ] && [ -n "${AZURE_SUBSCRIPTION_ID:-}" ]; then
   gh variable set AZURE_CLIENT_ID       --repo "$REPO" --body "$AZURE_CLIENT_ID"
   gh variable set AZURE_TENANT_ID       --repo "$REPO" --body "$AZURE_TENANT_ID"
@@ -43,16 +59,22 @@ create_env() { # name, json-body
 
 create_env dev     "{$BRANCH_POLICY}"
 create_env staging "{$BRANCH_POLICY}"
-# prod: the manual approval gate. prevent_self_review is false only because this
-# is a one-person lab; with a team it would be true.
-create_env prod    "{\"prevent_self_review\":false,\"reviewers\":[{\"type\":\"User\",\"id\":$REVIEWER_ID}],$BRANCH_POLICY}"
+# prod: the manual approval gate. prevent_self_review stays false only in a
+# one-person lab; TEAM_MODE=true turns it on so nobody approves their own change.
+create_env prod    "{\"prevent_self_review\":${TEAM_MODE},\"reviewers\":[{\"type\":\"User\",\"id\":$REVIEWER_ID}],$BRANCH_POLICY}"
 
 echo ">> Branch protection on main (pull request + passing checks required)"
-gh api --method PUT "repos/$REPO/branches/main/protection" --input - >/dev/null <<'JSON'
+if [ "$TEAM_MODE" = "true" ]; then
+  # one approval, and it must come from the owners in .github/CODEOWNERS
+  REVIEWS='{ "required_approving_review_count": 1, "require_code_owner_reviews": true }'
+else
+  REVIEWS='{ "required_approving_review_count": 0 }'
+fi
+gh api --method PUT "repos/$REPO/branches/main/protection" --input - >/dev/null <<JSON
 {
   "required_status_checks": { "strict": false, "contexts": ["test", "terraform-validate", "docker-build", "secret-scan", "dependency-scan", "iac-scan"] },
   "enforce_admins": false,
-  "required_pull_request_reviews": { "required_approving_review_count": 0 },
+  "required_pull_request_reviews": ${REVIEWS},
   "restrictions": null
 }
 JSON

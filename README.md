@@ -73,6 +73,8 @@ staging is exactly what runs in prod.
 | `.github/workflows/_deploy.yml` | The one reusable deploy job used for all three environments |
 | `scripts/` | Local checks, security scans (`security-scan.sh`), smoke tests, one-time Azure and GitHub setup, teardown |
 | `docs/SETUP.md` | Step-by-step setup and teardown |
+| `.github/CODEOWNERS` | Who must review changes to which files (application code versus pipeline and infrastructure) |
+| `docs/ROLES.md` | The Developers versus DevOps model: who can do what, and which setting enforces each rule |
 | `docs/SCREENSHOTS.md` | Screenshots from a live run on Azure: the approval gate, prod deploy, resources, and version check |
 | `extras/` | Optional bonus material (an on-prem runner on Proxmox) |
 
@@ -93,6 +95,7 @@ the prod approval gate, executes but nothing is deployed. See
 - **Why the platform is Terraform and the deploy is a CLI command:** the platform (resource group contents, environment, apps) changes rarely and is created once. The app changes constantly, so the pipeline just points each Container App at the new image. Teams commonly split it this way.
 - **Why OIDC:** the federated credential trusts only tokens for `repo:<owner>/<repo>:environment:<env>`. There is nothing to rotate or leak.
 - **Why the gate lives on the environment:** the same job pauses in prod and runs straight through in dev. Reviewers and branch restrictions are configured in one place, not in YAML.
+- **Why deploys are serialized per environment:** the deploy job is in a `deploy-<environment>` concurrency group, so two pipeline runs can never update the same Container App at once, and a deploy that is already running is never cancelled halfway. Dev, staging and prod have separate groups so they do not block each other.
 - **Why one shared environment:** three apps in one Container Apps environment and one resource group keeps cost and complexity down. A real company would separate prod into its own subscription.
 
 ## Known limitations and next steps
@@ -102,6 +105,7 @@ the prod approval gate, executes but nothing is deployed. See
 - The approval requires a review but allows self-approval (a one-person lab); with a team, enable "prevent self-review".
 - No vulnerability scanning, image signing or automatic rollback yet, and actions are pinned by tag rather than commit SHA.
 - Dev, staging and prod share an Azure environment and subscription.
+- Concurrency groups serialize deploys but do not enforce commit order: a slow older run can still deploy after a newer one. A guard that skips a deploy when a newer commit is already running would close that gap.
 
 ## Status
 
