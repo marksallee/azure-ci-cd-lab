@@ -36,3 +36,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: scripts/security-scan.sh iac
+
+  workflow-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/security-scan.sh workflows

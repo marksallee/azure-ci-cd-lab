@@ -72,7 +72,7 @@ else
 fi
 gh api --method PUT "repos/$REPO/branches/main/protection" --input - >/dev/null <<JSON
 {
-  "required_status_checks": { "strict": false, "contexts": ["test", "terraform-validate", "docker-build", "secret-scan", "dependency-scan", "iac-scan"] },
+  "required_status_checks": { "strict": false, "contexts": ["test", "terraform-validate", "docker-build", "secret-scan", "dependency-scan", "iac-scan", "workflow-lint", "codeql-csharp", "codeql-actions"] },
   "enforce_admins": false,
   "required_pull_request_reviews": ${REVIEWS},
   "restrictions": null
