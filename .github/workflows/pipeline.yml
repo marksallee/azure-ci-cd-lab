@@ -102,3 +102,24 @@ jobs:
       environment: prod
       image: ${{ needs.build.outputs.image }}
       version: ${{ github.sha }}
+
+  # Puts a pointer to the security results at the top of this run's Summary page
+  security-links:
+    needs: [image-scan]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    env:
+      SERVER: ${{ github.server_url }}
+      REPO: ${{ github.repository }}
+      IMAGE_SCAN: ${{ needs.image-scan.result }}
+    steps:
+      - run: |
+          {
+            echo "### Security"
+            echo
+            echo "Container image scan (HIGH and CRITICAL, fix available): **${IMAGE_SCAN}**"
+            echo
+            echo "**[Click here to see the security scan results](${SERVER}/${REPO}/actions/workflows/security.yml)**"
+            echo
+            echo "CodeQL code scanning: [${SERVER}/${REPO}/security/code-scanning](${SERVER}/${REPO}/security/code-scanning)"
+          } >> "$GITHUB_STEP_SUMMARY"
