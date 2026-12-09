@@ -16,7 +16,7 @@ cd infra && terraform init -backend=false && terraform fmt -check && terraform v
 
 Run the security scans locally too (needs docker; nothing leaves your machine):
 ```bash
-scripts/security-scan.sh all                      # secrets, dependencies, Terraform
+scripts/security-scan.sh all                      # secrets, dependencies, Terraform, workflow files
 scripts/security-scan.sh image azure-ci-cd-lab:local   # the image built by local-check.sh
 ```
 

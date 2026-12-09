@@ -36,3 +36,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: scripts/security-scan.sh iac
+
+  workflow-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/security-scan.sh workflows
+
+  # Last job: puts a pointer and a pass/fail table at the top of the run's Summary page
+  security-summary:
+    needs: [secret-scan, dependency-scan, iac-scan, workflow-lint]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    env:
+      SERVER: ${{ github.server_url }}
+      REPO: ${{ github.repository }}
+      SECRETS: ${{ needs.secret-scan.result }}
+      DEPS: ${{ needs.dependency-scan.result }}
+      IAC: ${{ needs.iac-scan.result }}
+      LINT: ${{ needs.workflow-lint.result }}
+    steps:
+      - run: |
+          {
+            echo "### Security scan results"
+            echo
+            echo "| Scan | Result |"
+            echo "|---|---|"
+            echo "| Secrets (git history) | ${SECRETS} |"
+            echo "| Vulnerable NuGet packages | ${DEPS} |"
+            echo "| Terraform misconfigurations | ${IAC} |"
+            echo "| Workflow files | ${LINT} |"
+            echo
+            echo "**[Click here to see the CodeQL code-scanning results](${SERVER}/${REPO}/security/code-scanning)**"
+            echo
+            echo "All security runs: [${SERVER}/${REPO}/actions/workflows/security.yml](${SERVER}/${REPO}/actions/workflows/security.yml)"
+          } >> "$GITHUB_STEP_SUMMARY"

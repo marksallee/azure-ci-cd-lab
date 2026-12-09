@@ -1,0 +1,40 @@
+name: CodeQL
+
+# Static analysis of our own code (C#) and of the pipeline itself (the "actions"
+# language finds problems such as script injection in workflow files).
+# Results appear under Security > Code scanning. It also runs on main and weekly:
+# a pull request's results are compared with the last scan of main, and new
+# queries are published over time.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "41 6 * * 2"   # Tuesdays 06:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  codeql:
+    name: codeql-${{ matrix.language }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write   # needed to upload results, only for this job
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [csharp, actions]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"

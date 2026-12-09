@@ -4,8 +4,9 @@
 #   usage: scripts/security-scan.sh secrets          # secrets anywhere in git history
 #          scripts/security-scan.sh deps             # known-vulnerable NuGet packages
 #          scripts/security-scan.sh iac              # Terraform misconfigurations
+#          scripts/security-scan.sh workflows        # mistakes in the GitHub Actions workflow files
 #          scripts/security-scan.sh image <ref>      # OS + dependency CVEs in a container image
-#          scripts/security-scan.sh all              # secrets, deps and iac
+#          scripts/security-scan.sh all              # secrets, deps, iac and workflows
 #
 # Each scan exits non-zero when it finds something, which fails the pipeline job.
 # Tool versions are pinned so a scanner update cannot change results by surprise.
@@ -14,6 +15,7 @@ cd "$(dirname "$0")/.."
 
 GITLEAKS_IMAGE="ghcr.io/gitleaks/gitleaks:v8.30.1"
 TRIVY_IMAGE="aquasec/trivy:0.77.0"
+ACTIONLINT_IMAGE="rhysd/actionlint:1.7.7"
 DOTNET_SDK_IMAGE="mcr.microsoft.com/dotnet/sdk:10.0"
 
 # Fail on serious problems only. --ignore-unfixed skips CVEs that have no patch yet,
@@ -50,6 +52,12 @@ scan_iac() {
     --severity "$SEVERITY" --exit-code 1
 }
 
+scan_workflows() {
+  echo ">> Workflows: linting .github/workflows with actionlint"
+  docker run --rm -v "$PWD:/repo" -w /repo "$ACTIONLINT_IMAGE" -color
+  echo "OK: workflow files look correct"
+}
+
 scan_image() {
   ref="${1:?usage: $0 image <image-ref>}"
   echo ">> Container image: scanning $ref for $SEVERITY vulnerabilities"
@@ -68,7 +76,8 @@ case "${1:-all}" in
   secrets) scan_secrets ;;
   deps)    scan_deps ;;
   iac)     scan_iac ;;
+  workflows) scan_workflows ;;
   image)   shift; scan_image "$@" ;;
-  all)     scan_secrets; scan_deps; scan_iac ;;
-  *)       echo "usage: $0 {secrets|deps|iac|image <ref>|all}" >&2; exit 2 ;;
+  all)     scan_secrets; scan_deps; scan_iac; scan_workflows ;;
+  *)       echo "usage: $0 {secrets|deps|iac|workflows|image <ref>|all}" >&2; exit 2 ;;
 esac
