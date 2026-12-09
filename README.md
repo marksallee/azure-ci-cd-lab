@@ -1,5 +1,7 @@
 # Azure CI/CD lab: from feature branch to production
 
+![CI/CD on Azure explained: a change flows from a feature branch through checks, one image build, an image scan, dev, staging, an approval gate and prod](docs/pipeline-diagram.svg)
+
 ## The scenario
 
 A company keeps all of its code in one central repository (a monolith). Engineers
@@ -77,6 +79,7 @@ staging is exactly what runs in prod.
 | `docs/SETUP.md` | Step-by-step setup and teardown |
 | `.github/CODEOWNERS` | Who must review changes to which files (application code versus pipeline and infrastructure) |
 | `docs/ROLES.md` | The Developers versus DevOps model: who can do what, and which setting enforces each rule |
+| `docs/pipeline-diagram.svg` | The diagram at the top of this page. Edit and regenerate it with `python3 docs/diagram/build_diagram.py` |
 | `docs/SCREENSHOTS.md` | Screenshots from a live run on Azure: the approval gate, prod deploy, resources, and version check |
 | `extras/` | Optional bonus material (an on-prem runner on Proxmox) |
 

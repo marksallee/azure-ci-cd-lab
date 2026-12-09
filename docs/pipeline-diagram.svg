@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1060" width="1200" height="1060" role="img" aria-label="CI/CD pipeline from feature branch to production on Azure">
+<defs><marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4B5563"/></marker></defs>
+<rect width="1200" height="1060" fill="#FFFFFF"/>
+<rect x="30" y="26" width="430" height="58" rx="10" fill="#2B8C84"/>
+<text x="245" y="64" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="bold" fill="#FFFFFF" text-anchor="middle">CI/CD on Azure Explained</text>
+<text x="482" y="64" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="bold" fill="#1F2937" text-anchor="start">from feature branch to production</text>
+<rect x="30" y="112" width="730" height="38" rx="6" fill="#2F6FDE"/>
+<text x="395.0" y="137" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#FFFFFF" text-anchor="middle">How a change reaches production</text>
+<rect x="50" y="170" width="205" height="84" rx="12" fill="#EAF1FD" stroke="#2F6FDE" stroke-width="2"/>
+<text x="68" y="221.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#1F2937" text-anchor="start">👩‍💻</text>
+<text x="110" y="198" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2937" text-anchor="start">Engineer</text>
+<text x="110" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">Works on a</text>
+<text x="110" y="234" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">feature branch</text>
+<rect x="275" y="170" width="205" height="84" rx="12" fill="#EAF1FD" stroke="#2F6FDE" stroke-width="2"/>
+<text x="293" y="221.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#1F2937" text-anchor="start">🌿</text>
+<text x="335" y="198" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2937" text-anchor="start">Feature branch</text>
+<text x="335" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">Tested on every</text>
+<text x="335" y="234" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">push</text>
+<rect x="500" y="170" width="245" height="84" rx="12" fill="#EAF1FD" stroke="#2F6FDE" stroke-width="2"/>
+<text x="518" y="221.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#1F2937" text-anchor="start">🔀</text>
+<text x="560" y="198" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2937" text-anchor="start">Pull request</text>
+<text x="560" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">Into protected main;</text>
+<text x="560" y="234" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">checks must pass</text>
+<line x1="255" y1="212" x2="275" y2="212" stroke="#4B5563" stroke-width="2" marker-end="url(#head)"/>
+<line x1="480" y1="212" x2="500" y2="212" stroke="#4B5563" stroke-width="2" marker-end="url(#head)"/>
+<line x1="395" y1="254" x2="395" y2="296" stroke="#4B5563" stroke-width="2" marker-end="url(#head)"/>
+<rect x="285" y="262" width="220" height="24" rx="6" fill="#FFFFFF" stroke="#C9CED6" stroke-width="1"/>
+<text x="395" y="278" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">required checks run in parallel</text>
+<rect x="50" y="298" width="695" height="128" rx="14" fill="none" stroke="#7A4FD6" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="66" y="322" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#7A4FD6" text-anchor="start">Required checks on every pull request</text>
+<rect x="70" y="336" width="200" height="30" rx="15" fill="#EAF1FD" stroke="#2F6FDE" stroke-width="1.6"/>
+<text x="170.0" y="356" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Unit tests</text>
+<rect x="290" y="336" width="200" height="30" rx="15" fill="#EAF1FD" stroke="#2F6FDE" stroke-width="1.6"/>
+<text x="390.0" y="356" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Terraform validate</text>
+<rect x="510" y="336" width="215" height="30" rx="15" fill="#EAF1FD" stroke="#2F6FDE" stroke-width="1.6"/>
+<text x="617.5" y="356" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Docker build</text>
+<rect x="70" y="378" width="200" height="30" rx="15" fill="#F1EBFC" stroke="#7A4FD6" stroke-width="1.6"/>
+<text x="170.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Secret scan</text>
+<rect x="290" y="378" width="200" height="30" rx="15" fill="#F1EBFC" stroke="#7A4FD6" stroke-width="1.6"/>
+<text x="390.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Dependency scan</text>
+<rect x="510" y="378" width="215" height="30" rx="15" fill="#F1EBFC" stroke="#7A4FD6" stroke-width="1.6"/>
+<text x="617.5" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#1F2937" text-anchor="middle">CodeQL + workflow lint</text>
+<line x1="395" y1="426" x2="395" y2="468" stroke="#4B5563" stroke-width="2" marker-end="url(#head)"/>
+<rect x="275" y="434" width="240" height="24" rx="6" fill="#FFFFFF" stroke="#C9CED6" stroke-width="1"/>
+<text x="395" y="450" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">all green, a person merges to main</text>
+<rect x="50" y="470" width="695" height="74" rx="12" fill="#FDF1E4" stroke="#E8832A" stroke-width="2"/>
+<text x="68" y="516.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#1F2937" text-anchor="start">📦</text>
+<text x="110" y="498" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2937" text-anchor="start">Build once</text>
+<text x="110" y="518" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">One container image, identified by its digest, stored in GHCR. It is never rebuilt.</text>
+<line x1="395" y1="544" x2="395" y2="584" stroke="#4B5563" stroke-width="2" marker-end="url(#head)"/>
+<rect x="320" y="552" width="150" height="24" rx="6" fill="#FFFFFF" stroke="#C9CED6" stroke-width="1"/>
+<text x="395" y="568" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">scan the exact image</text>
+<rect x="50" y="586" width="695" height="74" rx="12" fill="#F1EBFC" stroke="#7A4FD6" stroke-width="2"/>
+<text x="68" y="632.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#1F2937" text-anchor="start">🛡️</text>
+<text x="110" y="614" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2937" text-anchor="start">Image scan</text>
+<text x="110" y="634" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">Trivy blocks fixable HIGH and CRITICAL findings, so a bad image reaches no environment.</text>
+<line x1="395" y1="660" x2="395" y2="702" stroke="#4B5563" stroke-width="2" marker-end="url(#head)"/>
+<rect x="298" y="669" width="195" height="24" rx="6" fill="#FFFFFF" stroke="#C9CED6" stroke-width="1"/>
+<text x="395" y="685" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">the same digest is promoted</text>
+<rect x="30" y="704" width="730" height="218" rx="14" fill="none" stroke="#2E9E6A" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="46" y="728" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#2E9E6A" text-anchor="start">Azure Container Apps (scale to zero)</text>
+<rect x="55" y="740" width="150" height="150" rx="12" fill="#E6F6EE" stroke="#2E9E6A" stroke-width="2"/>
+<text x="130.0" y="776" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#1F2937" text-anchor="middle">🧪</text>
+<text x="130.0" y="802" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1F2937" text-anchor="middle">Dev</text>
+<text x="130.0" y="822" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6B7280" text-anchor="middle">Smoke test:</text>
+<text x="130.0" y="837" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6B7280" text-anchor="middle">right build?</text>
+<rect x="235" y="740" width="150" height="150" rx="12" fill="#E6F6EE" stroke="#2E9E6A" stroke-width="2"/>
+<text x="310.0" y="776" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#1F2937" text-anchor="middle">🔍</text>
+<text x="310.0" y="802" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1F2937" text-anchor="middle">Staging</text>
+<text x="310.0" y="822" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6B7280" text-anchor="middle">Smoke test +</text>
+<text x="310.0" y="837" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6B7280" text-anchor="middle">integration tests</text>
+<rect x="415" y="740" width="150" height="150" rx="12" fill="#FCEAEA" stroke="#D9534F" stroke-width="2"/>
+<text x="490.0" y="776" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#1F2937" text-anchor="middle">🙋</text>
+<text x="490.0" y="802" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1F2937" text-anchor="middle">Approval gate</text>
+<text x="490.0" y="822" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6B7280" text-anchor="middle">A person approves;</text>
+<text x="490.0" y="837" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6B7280" text-anchor="middle">never the author</text>
+<rect x="595" y="740" width="150" height="150" rx="12" fill="#E6F6EE" stroke="#2E9E6A" stroke-width="2"/>
+<text x="670.0" y="776" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#1F2937" text-anchor="middle">🚀</text>
+<text x="670.0" y="802" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1F2937" text-anchor="middle">Prod</text>
+<text x="670.0" y="822" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6B7280" text-anchor="middle">Same image,</text>
+<text x="670.0" y="837" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6B7280" text-anchor="middle">same checks</text>
+<line x1="207" y1="815" x2="233" y2="815" stroke="#4B5563" stroke-width="2" marker-end="url(#head)"/>
+<line x1="387" y1="815" x2="413" y2="815" stroke="#4B5563" stroke-width="2" marker-end="url(#head)"/>
+<line x1="567" y1="815" x2="593" y2="815" stroke="#4B5563" stroke-width="2" marker-end="url(#head)"/>
+<text x="395" y="908" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="middle">Each stage logs in with a short-lived token (OIDC). No stored password.</text>
+<rect x="30" y="946" width="730" height="62" rx="12" fill="#E6F6EE" stroke="#2E9E6A" stroke-width="2"/>
+<text x="48" y="986.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#1F2937" text-anchor="start">✅</text>
+<text x="90" y="974" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2937" text-anchor="start">Proof</text>
+<text x="90" y="994" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">/version reports the same commit SHA in dev, staging and prod.</text>
+<rect x="800" y="112" width="370" height="38" rx="6" fill="#2B8C84"/>
+<text x="985.0" y="137" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#FFFFFF" text-anchor="middle">What keeps it safe</text>
+<rect x="800" y="170" width="370" height="84" rx="12" fill="#E4F3F1" stroke="#2B8C84" stroke-width="2"/>
+<text x="818" y="221.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#1F2937" text-anchor="start">🔑</text>
+<text x="860" y="198" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2937" text-anchor="start">Passwordless login</text>
+<text x="860" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">OIDC: Azure trusts a short-lived</text>
+<text x="860" y="234" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">token from this repo and environment.</text>
+<rect x="800" y="270" width="370" height="84" rx="12" fill="#E4F3F1" stroke="#2B8C84" stroke-width="2"/>
+<text x="818" y="321.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#1F2937" text-anchor="start">🔒</text>
+<text x="860" y="298" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2937" text-anchor="start">Least privilege</text>
+<text x="860" y="318" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">The pipeline can change one</text>
+<text x="860" y="334" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">resource group, nothing else.</text>
+<rect x="800" y="370" width="370" height="84" rx="12" fill="#E4F3F1" stroke="#2B8C84" stroke-width="2"/>
+<text x="818" y="421.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#1F2937" text-anchor="start">👥</text>
+<text x="860" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2937" text-anchor="start">Code owners</text>
+<text x="860" y="418" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">DevOps must review pipeline and</text>
+<text x="860" y="434" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">infrastructure changes.</text>
+<rect x="800" y="470" width="370" height="84" rx="12" fill="#E4F3F1" stroke="#2B8C84" stroke-width="2"/>
+<text x="818" y="521.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#1F2937" text-anchor="start">🚦</text>
+<text x="860" y="498" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2937" text-anchor="start">Environment rules</text>
+<text x="860" y="518" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">Only main can deploy. Prod needs</text>
+<text x="860" y="534" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">an approval. One deploy at a time.</text>
+<rect x="800" y="570" width="370" height="84" rx="12" fill="#E4F3F1" stroke="#2B8C84" stroke-width="2"/>
+<text x="818" y="621.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#1F2937" text-anchor="start">⏳</text>
+<text x="860" y="598" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2937" text-anchor="start">Expiring exceptions</text>
+<text x="860" y="618" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">An accepted risk has a reason, an</text>
+<text x="860" y="634" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">owner and an expiry date.</text>
+<rect x="800" y="670" width="370" height="84" rx="12" fill="#E4F3F1" stroke="#2B8C84" stroke-width="2"/>
+<text x="818" y="721.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#1F2937" text-anchor="start">📅</text>
+<text x="860" y="698" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2937" text-anchor="start">Weekly rescans</text>
+<text x="860" y="718" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">New vulnerabilities are found with</text>
+<text x="860" y="734" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">no code change.</text>
+<rect x="800" y="770" width="370" height="84" rx="12" fill="#E6F6EE" stroke="#2E9E6A" stroke-width="2"/>
+<text x="818" y="821.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#1F2937" text-anchor="start">💡</text>
+<text x="860" y="798" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2937" text-anchor="start">Why it matters</text>
+<text x="860" y="818" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">Fewer surprises in production, and a</text>
+<text x="860" y="834" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="start">record of who approved each release.</text>
+<text x="800" y="962" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#6B7280" text-anchor="start">Colors</text>
+<rect x="800" y="974" width="14" height="14" rx="3" fill="#EAF1FD" stroke="#2F6FDE" stroke-width="2"/>
+<text x="820" y="986" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6B7280" text-anchor="start">Quality checks</text>
+<rect x="925" y="974" width="14" height="14" rx="3" fill="#F1EBFC" stroke="#7A4FD6" stroke-width="2"/>
+<text x="945" y="986" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6B7280" text-anchor="start">Security</text>
+<rect x="1050" y="974" width="14" height="14" rx="3" fill="#FDF1E4" stroke="#E8832A" stroke-width="2"/>
+<text x="1070" y="986" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6B7280" text-anchor="start">Build</text>
+<rect x="800" y="1000" width="14" height="14" rx="3" fill="#E6F6EE" stroke="#2E9E6A" stroke-width="2"/>
+<text x="820" y="1012" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6B7280" text-anchor="start">Deploy</text>
+<rect x="925" y="1000" width="14" height="14" rx="3" fill="#FCEAEA" stroke="#D9534F" stroke-width="2"/>
+<text x="945" y="1012" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6B7280" text-anchor="start">Human approval</text>
+<text x="600.0" y="1042" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#6B7280" text-anchor="middle">GitHub Actions  ·  Terraform  ·  .NET 10  ·  Azure Container Apps</text>
+</svg>
