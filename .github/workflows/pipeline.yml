@@ -7,6 +7,9 @@ name: Pipeline
 on:
   push:
     branches: [main]
+    # A docs-only change should not rebuild or redeploy anything. Do NOT add a path
+    # filter to workflows that are required checks: a skipped required check blocks the PR.
+    paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
 
 permissions:
